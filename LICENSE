@@ -19,16 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Scope: the MIT license above covers the text and the scripts in this repository (README and other Markdown files,
-stages.toml, checks/, evidence/, results/).
-
-The images in images/ (3D renders and layer views of the B-100 board) are licensed under Creative Commons Attribution
-4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-
-The board-design-generator/ folder is a git submodule of board-design-generator, under its own license (MIT).
-
-The B-100 design files themselves (schematics, board layout, netlists, BOM, fabrication data) are not in this
-repository and are not licensed by it.

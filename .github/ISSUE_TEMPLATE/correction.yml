@@ -1,0 +1,23 @@
+name: Correction
+description: Something in the case study looks wrong or unclear (a number, a claim, a broken link)
+labels: ["correction"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File and line or section, e.g. evidence/repair_sequences.md, "At a glance"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong
+      description: What it says, and what you expected or think it should say.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Evidence
+      description: Anything that supports the correction (a calculation, a datasheet, another file in this repository).

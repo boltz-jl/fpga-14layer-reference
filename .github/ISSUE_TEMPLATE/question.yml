@@ -1,0 +1,16 @@
+name: Question or idea
+description: Ask about the process or the evidence, or propose a check that would have caught a finding earlier
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or idea
+      description: For a proposed check, name the finding it would catch (evidence/findings_to_checks.md) and the stage it would run at.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        The design files are not published, so requests for schematics, the board file, the BOM or fabrication data
+        will be closed. Questions about the framework itself belong in board-design-generator.

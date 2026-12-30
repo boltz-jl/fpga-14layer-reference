@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you refer to this case study, please cite it as below."
+title: "B-100: a 14-layer FPGA board designed with board-design-generator (case study)"
+type: dataset
+authors:
+  - name: "boltz-jl"
+version: "case-study-2026-12"
+date-released: 2026-12-30
+license: MIT
+repository-code: "https://github.com/boltz-jl/fpga-14layer-reference"
+keywords:
+  - pcb-design
+  - kicad
+  - fpga
+  - ddr4
+  - design-automation
+  - stage-gate process

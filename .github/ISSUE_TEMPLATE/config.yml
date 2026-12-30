@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem or unwanted content privately
+    url: https://github.com/boltz-jl/fpga-14layer-reference/security/advisories/new
+    about: Please don't open a public issue for it (SECURITY.md).
+  - name: The framework (board-design-generator)
+    url: https://github.com/boltz-jl/board-design-generator/issues
+    about: Bugs and features of the framework itself.

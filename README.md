@@ -1,6 +1,6 @@
 # B-100: a 14-layer FPGA board designed with board-design-generator
 
-[![Status: awaiting fabrication](https://img.shields.io/badge/status-awaiting%20fabrication-orange.svg)](results/README.md) [![Stages 0-7 passed](https://img.shields.io/badge/stages%200--7-passed-brightgreen.svg)](evidence/stage_status.md) [![Release](https://img.shields.io/github/v/release/boltz-jl/fpga-14layer-reference?include_prereleases&sort=date)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Images: CC BY 4.0](https://img.shields.io/badge/images-CC%20BY%204.0-lightgrey.svg)](LICENSE)
+[![Status: awaiting fabrication](https://img.shields.io/badge/status-awaiting%20fabrication-orange.svg)](results/README.md) [![Stages 0-7 passed](https://img.shields.io/badge/stages%200--7-passed-brightgreen.svg)](evidence/stage_status.md) [![Release](https://img.shields.io/github/v/release/boltz-jl/fpga-14layer-reference?include_prereleases&sort=date)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Images: CC BY 4.0](https://img.shields.io/badge/images-CC%20BY%204.0-lightgrey.svg)](images/LICENSE.md)
 
 B-100 is a 14-layer PolarFire SoC board with DDR4: 1.6 mm, through vias only, 894 parts, 856 nets, a 484-ball BGA at
 0.8 mm pitch, designed in KiCad 10. It was designed as a checkable artefact under a stage-gated process using
@@ -175,7 +175,7 @@ B-100 is a separate design that uses board-design-generator as a submodule, the 
 | [evidence/](evidence/README.md) | stage status, gate numbers, stage history, routing progress, violation counts, gate output examples, repair sequences, board changes and re-entries, deviation lifecycles, a stage checkpoint, findings-to-checks log, DFM report |
 | [images/](images/) | 3D renders and low-resolution layer views |
 | [results/](results/README.md) | after fabrication: board house feedback, inspection, power-up, DDR4, measurements against predictions (pending) |
-| [CHANGELOG.md](CHANGELOG.md) | what each tagged snapshot contains; [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) |
+| [CHANGELOG.md](CHANGELOG.md) | what each tagged snapshot contains; [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md) and [CITATION.cff](CITATION.cff) |
 | `board-design-generator/` | the framework, as a git submodule pinned to the version this repository was written against |
 
 Not here, on purpose: schematics, the board file, netlists, BOM, Gerbers or any other fabrication data.
@@ -198,4 +198,4 @@ The two board-to-wire connectors, the right-angle 2x10 connector and the M.2 soc
 
 ## License
 
-Text and scripts: MIT. Images: CC BY 4.0. See [LICENSE](LICENSE). board-design-generator is MIT, in its own repository.
+Text and scripts: MIT ([LICENSE](LICENSE)). Images: CC BY 4.0 ([images/LICENSE.md](images/LICENSE.md)). board-design-generator is MIT, in its own repository.
