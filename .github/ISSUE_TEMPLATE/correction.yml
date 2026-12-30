@@ -1,6 +1,6 @@
 name: Correction
 description: Something in the case study looks wrong or unclear (a number, a claim, a broken link)
-labels: ["correction"]
+labels: ["documentation"]
 body:
   - type: input
     id: where
