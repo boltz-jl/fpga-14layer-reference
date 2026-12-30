@@ -1,0 +1,4 @@
+# Copper and via current findings accepted under a register entry; value must stay at or under max
+net,kind,layer,x,y,max,entry,reason
++5V_IN,via,-,61.400,12.250,0.62,D-38,input via pair; rise 0.4 K computed
++1V0,pour,L7_PWR,30.150,44.050,2.70,D-38,neck between two ball fields; rise 0.9 K computed

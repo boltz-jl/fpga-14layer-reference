@@ -1,0 +1,6 @@
+# DRC errors waived one by one; each row covers one finding and counts only while its register entry is accepted
+type,net,x,y,entry,reason
+diff_pair_gap_out_of_range,PCIE_TX0_P,41.220,33.415,D-05,pair splits around a BGA ball at the breakout
+diff_pair_uncoupled_length_too_long,USB_D_N,12.900,70.180,D-05,connector pin pitch forces 1.1 mm uncoupled
+drill_out_of_range,GND,32.880,61.850,D-35,small via carried: no site for the standard via
+via_diameter,GND,32.880,61.850,D-35,same via as the row above

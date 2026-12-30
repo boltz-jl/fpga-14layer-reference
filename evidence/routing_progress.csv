@@ -1,0 +1,31 @@
+date,open_connections,note
+2026-12-05,305,layout restarted on the final placement: core copper (FPGA and DDR4 escape and fan-out) carried over from the previous iteration; scripted routes
+2026-12-07,190,via-in-pad routing under fine-pitch parts
+2026-12-08,118,batch of scripted hand-style routes
+2026-12-08,115,
+2026-12-08,66,
+2026-12-08,57,
+2026-12-08,50,
+2026-12-08,47,
+2026-12-08,44,
+2026-12-08,35,
+2026-12-08,33,
+2026-12-08,32,power round
+2026-12-08,31,
+2026-12-08,28,
+2026-12-09,26,
+2026-12-09,23,last power opens closed (power 0)
+2026-12-09,21,
+2026-12-09,19,
+2026-12-09,17,
+2026-12-09,15,
+2026-12-09,13,
+2026-12-09,11,
+2026-12-09,10,
+2026-12-10,9,FPGA pin-swap study: nothing kept
+2026-12-11,7,
+2026-12-11,4,
+2026-12-12,3,
+2026-12-12,2,
+2026-12-12,1,last net closed after six studies (band re-lay, pin swap, oscillator move, via-field re-plan)
+2026-12-12,0,fully routed; DDR4 71 of 71 complete in every snapshot from 2026-12-08 on

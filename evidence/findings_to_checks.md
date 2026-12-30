@@ -1,0 +1,54 @@
+# Findings and the checks that now catch them
+
+Every finding that cost time, or that a gate should have caught but did not, was turned into a gate, a fix in a board-design-generator
+tool, or a lesson in board-design-generator's `knowledge/` (each with how sure it is: measured, observed or reference). This is the log
+for B-100. "Found by" says honestly who or what found it: several of the most expensive findings came from outside the
+gates, which is why the gates grew.
+
+| # | Finding | Found by | Stage | Now caught by |
+|---|---|---|---|---|
+| 1 | **Three BOM part numbers did not exist** (for example a capacitor number whose voltage code the maker does not offer at that value); one more part unavailable for three months, two with 26-week lead times | the assembler's alternate-part list at quotation | 8 | board-design-generator `tools/fab_stock.py`: every part number looked up at the assembler and at distributors; `not_found` fails the release ("usually a typo or an invented number"), long lead times are flagged |
+| 2 | **Stack-up not symmetric**: L7 had 35 µm copper, its mirror layer L8 15 µm. The copper *area* balance check passed; nothing compared copper *weight* per mirror pair | a board house, at quotation | 8 | board-design-generator `tools/stackup_check.py` (copper and dielectric per mirror pair), also run by `tools/fab_ready.py`; in this repo a stage 4 gate, because a copper-weight change after routing moves every impedance on that layer. Open on B-100: proposed fix L8 = 35 µm with its dielectrics adjusted, then DDR4 SI again |
+| 3 | **Drill aspect ratio 10.7:1** (0.15 mm drills through 1.6 mm), above the 10:1 most board houses publish | DFM gate, aspect line | 7 | `checks/dfm_gate.py`; the board carries it as a deviation that passes only while it reads "pending" or "accepted", and the question goes on the quote request. board-design-generator `knowledge/analysis_checklist.md` item 8 now says to work out aspect ratio before the stack-up: "the item most often found late" |
+| 4 | **DDR4 length matching**: the C/A-to-CK window was met only with C/A parity disabled; length-tuning staircases left 1,548 jogs | length gate (custom DRC rules), DDR4 SI at three corners, route audit | 6, 7 | `checks/length_gate.py` (all 71 nets complete, no skew or length finding); parity off recorded as a deviation; staircases re-laid to 701 jogs with every DQ/DQS/DM/CK length unchanged; tuning steps counted in the route-audit residual, which may shrink but never grow |
+| 5 | Waiving a whole DRC type to accept a few known findings also hides every **new** finding of that type | review of the stage 6 gate | 6 | `checks/drc_register_gate.py`: waivers by position, one row per finding, each under an accepted register entry |
+| 6 | The DFM gate and the DRC gate matched waivers differently (237 of 246 matched in one, all in the other) because KiCad can report a finding at another item after a re-save | the two gates disagreeing | 7 | one shared matcher (`checks/_common.py` `DrcWaivers`): by position first, then by type and net, each row used once |
+| 7 | After a plain re-save a **connection flipped** on refill: two zones of different nets at one priority, and a pour joined only through a minimum-width neck | post-layout current check, twice | 7 | `checks/fill_stable.py`: no zone ties, same opens and same current findings with the zone order reversed |
+| 8 | `fill_stable` itself reported a false neck: its reversed copy was refilled without the board's custom rules (pcbnew's Save writes no `.kicad_dru`) | the check disagreeing with KiCad | 7 | the copy gets the rules file; stale dumps are removed first |
+| 9 | Simulation reports made on an earlier layout were still being counted | stage review | 7 | `checks/board_signoff.py`: a report's pass line must name the board file's SHA-256 |
+| 10 | A replacement part arrived without a datasheet on file; the board dropped from stage 7 to stage 1 for a day | datasheet register gate | 2 | board-design-generator `tools/part_register.py gate` (datasheet file with SHA-256 and a land-pattern check for every non-passive) |
+| 11 | A polymer capacitor sat on a generic library land (1.34 x 2.39 mm at 3.08 mm) instead of the maker's recommended land (1.35 x 2.70 mm at 2.75 mm) | datasheet register, land-pattern check | 2 | same gate; board-design-generator `knowledge/part_verification.md` ("library footprints can be wrong for the current drawing") |
+| 12 | One power-down path let DDR4 VPP fall 0.04 V below VDD - 0.5 V | power-down sequencing analysis | 4 | analysis gate item 17 runs every power-down path, not only the normal one |
+| 13 | Power-sequencing firmware released a regulator's disable one loop step early after its thermal shutdown | host-side fault-injection test | 4 | firmware test suite as a stage 4 gate (fault classes faked on the host, one test per class) |
+| 14 | Copper current: 20 elements over their IPC-2152 rating on the first routed board | `checks/current_gate.py` | 7 | fixed to 11; each remaining spot has a computed temperature rise and is listed in the current waiver file under an accepted deviation |
+| 15 | The 3.3 V PDN failed (120 mΩ) on a generic regulator model and passed (99 mΩ against 99 mΩ) with the regulator's own loop model | PDN simulation | 7 | not a gate: a modelling rule, use the maker's loop model before concluding |
+| 16 | `kicad-cli`'s DRC JSON lists at most 499 unconnected items, so a board with 523 opens looked like 499 | routing progress reports disagreeing | 6 | progress uses pcbnew's connectivity count; board-design-generator `knowledge/routing_completion.md` |
+| 17 | A router routed 9 differential-pair halves single-ended; another tool took every net ending in `_N` for a pair half | review of routing passes | 6 | routers leave pair halves and transceiver nets alone; board-design-generator `knowledge/routing_completion.md` ("do not detect differential pairs by name suffix") |
+| 18 | One track across a narrow supply pour cut it in two while the open count barely changed | power-layer review | 6 | count each pour's islands, not only the opens; board-design-generator `knowledge/routing_completion.md` |
+| 19 | An autorouter given the whole dense board spent its time budget without progress | routing rounds | 6 | critical nets scripted, the last opens closed in small targeted rounds with a study per net; board-design-generator `knowledge/routing_completion.md` |
+| 20 | 24 acute fan-out joints leave a notch under 0.09 mm (possible acid traps); 6 filled vias are 0.39 to 0.44 mm from a plated through-hole pin | route audit, DFM via-in-pad condition | 6, 7 | counted by the gates; sent to the board house as questions rather than silently accepted |
+
+## B-100 finding to framework change
+
+The table above says what catches each finding now. This one says what changed in board-design-generator itself
+because of B-100, from the framework's own `CHANGES.md` (entries dated; the framework describes B-100 there as "a
+private 14-layer board").
+
+| B-100 finding (# above) | Framework change | Framework entry |
+|---|---|---|
+| 2: stack-up copper weight not symmetric | new `tools/stackup_check.py` (copper weight and dielectric per mirror pair); `fab_ready.py` runs it as `symmetry` and fails; analysis checklist item 21 says to check symmetry before impedance is solved | 2026-12-16, stackup-symmetry |
+| 1: part numbers that do not exist | `tools/fab_stock.py` (every BOM line looked up at the assembler and distributors; `not_found` fails, long lead times flagged) and `fab_report.py` (release report with a manifest digest that a sign-off names). The tool reached the framework the day B-100's package went out for quotes; B-100's pinned copy was older, so it was never run on that BOM. The fix changed part-number text on 14 of 894 parts only (same values, packages and nets; board diff text-only; one worst-case figure re-checked), so the analyses already run stayed valid. The framework now has `pin_status.py`, which tells a design how far its pin is behind | 2026-12-14, fab-stock-and-report; 2026-12-30, pin-status |
+| route-audit residual: 64 "dangling ends" that KiCad connects | `route_audit.py` joins a track end by its round end, as KiCad does; on B-100 the count falls from 64 to 4 | 2026-12-14, board-lessons (route audit) |
+| tidy pass: 4 of 402 guarded edit groups changed a net's connectivity; power edits that raised a current finding | the guards a route tidier needs, written down: connectivity per edit group, no longer or narrower power copper, no pour intrusion, no sharper corner or U-turn, stubs left alone, vias clear of board-level mask openings; later built into the guarded repair fixers (refused when any DRC count rises or when they touch copper outside their scope) | 2026-12-14, board-lessons; 2026-12-29, mechanical-fixers |
+| 7, 8: fills that depend on how and with which rules the board is refilled | KiCad notes: DRC findings that depend on copper elsewhere (compare counts, bisect); analyses read fills made with the project rules | 2026-12-14, board-lessons |
+| clock pair given the inner-layer gap on an outer layer | KiCad measures fine-pitch pair pad exits as a coupled section: start one exit at 45 degrees | 2026-12-14, board-lessons |
+| 12: power-down path with the core regulator unloaded | power-design notes: load the core regulator in power-down checks; an MLCC DC-bias proxy trap | 2026-12-14, board-lessons |
+| 15: generic regulator model failed the PDN, the maker's loop model passed | power-simulation notes: loop and PDN scripts read the compensation from the netlist | 2026-12-14, board-lessons |
+| simulator set-up costs on a 14-layer board | simulation notes: thread limits under a memory cap, transmission-line tolerances, syntax conversions between the two SPICE tools | 2026-12-14, board-lessons |
+| a value-like test took an all-digit part number for a resistor value | `fab_ready.py` value test fixed; a lesson on dielectric constant and the board house's engineering review for boards over 10 layers | 2026-12-14, fab-ready-numeric-pn |
+| 16: `kicad-cli` caps its unconnected list at 499 | the hand-style router counts opens from pcbnew's connectivity, so boards with more than about 500 opens work | 2026-12-29, hop-router |
+| 18: a track across a supply pour split it | count each pour's islands, not only the opens | knowledge, routing completion |
+| 9: reports made on an earlier layout | related rather than caused by B-100: the same principle in the framework's release tools: the visual review record and the requirements record are tied to the board file's SHA-256 | 2026-12-26, visual-check and fab-requirements-check |
+
+Still open until boards exist: whether the board house confirms 10.7:1 in writing, how it builds the stack-up, and
+everything in [../results/](../results/README.md).

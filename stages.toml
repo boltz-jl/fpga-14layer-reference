@@ -1,0 +1,336 @@
+# Stage gates for B-100, rewritten as a reusable template.
+#
+# board-design-generator fixes ten stages (board-design-generator/FRAMEWORK.md "Stages and gates"); a design says in this file how each stage is checked.
+# board-design-generator/tools/stage_gate.py walks the stages in order; the board's stage is the last one that passes with every stage
+# before it passing too. Two kinds of gate:
+#   run     = a command; exit code 0 is a pass
+#   signoff = a file that must exist and contain the given text (a "Result: pass ..." line written by a person or a
+#             script after a review or an analysis)
+#
+#   python -I board-design-generator/tools/stage_gate.py status --design . --all --md evidence/stage_status.md
+#
+# {bdgen} is replaced by the submodule path. Paths below (hw/, docs/, sim/) are where the B-100 design kept its files;
+# they are not in this public repository, so this file documents the gates rather than running them here.
+# The original file had 47 gates. A few gates that only make sense for the board's own application are left out, and
+# some analysis gates are merged. Each gate here ran on the real board, except the stack-up symmetry gate in stage 4,
+# added after a board house found the fault that it now catches.
+# Heavy gates (KiCad DRC, simulations) set heavy = true; run them one at a time under a memory cap.
+# `kicad-python` stands for KiCad's bundled Python (it has pcbnew); ${KICAD_FOOTPRINTS} for KiCad's footprint library.
+
+[design]
+name = "B-100"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 0 Requirements and interfaces
+# ---------------------------------------------------------------------------------------------------------------------
+[[gate]]
+stage = "requirements"
+name = "requirements agreed"
+signoff = "docs/requirements.md"
+contains = "| Status | **Agreed"
+
+# Every deviation from a requirement or rule is a row in one register (ID, subject, condition, status). Waivers in the
+# DRC, route-audit and current gates count only while their row is "accepted" or "decided".
+[[gate]]
+stage = "requirements"
+name = "deviation register has no open fabrication decision"
+signoff = "docs/deviations.md"
+contains = "No fabrication decision open"
+
+# Connector pin-out checked against its interface document by board-design-generator's cross-board checker.
+[[gate]]
+stage = "requirements"
+name = "connector pin-out matches the interface document"
+run = "python -I {bdgen}/tools/icd_check.py icd_check.toml --quiet"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 1 Part selection and 2 Part intake
+# ---------------------------------------------------------------------------------------------------------------------
+# Every placed part number has a register row (ordering code decoded: grade, package, temperature).
+[[gate]]
+stage = "part-selection"
+name = "register covers the placed parts"
+run = "python -I {bdgen}/tools/part_register.py init hw/placement/placed_parts.csv hw/datasheets/register.csv"
+
+# Every non-passive footprint compared with its datasheet, the datasheet on file with its SHA-256.
+# This gate dropped the board back to stage 1 for a day when an alternate part arrived without a datasheet.
+[[gate]]
+stage = "part-intake"
+name = "datasheet register: every land pattern checked against its datasheet"
+run = "python -I {bdgen}/tools/part_register.py gate hw/datasheets/register.csv"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 3 Schematic
+# ---------------------------------------------------------------------------------------------------------------------
+[[gate]]
+stage = "schematic"
+name = "pad coverage: every footprint pad has a symbol pin"
+run = "python -I {bdgen}/tools/pad_coverage.py hw/sch/board.net --lib ${KICAD_FOOTPRINTS} --lib hw/placement --allow hw/datasheets/pad_coverage_allow.txt"
+
+[[gate]]
+stage = "schematic"
+name = "ERC clean"
+run = "kicad-cli sch erc --exit-code-violations --severity-error -o erc.rpt hw/sch/board.kicad_sch"
+heavy = true
+
+# Project script: BOM lists each part once, every FPGA ball against the pin map, footprint pads against the netlist.
+[[gate]]
+stage = "schematic"
+name = "schematic end-to-end checks (BOM, FPGA balls against the pin map, footprint pads)"
+run = "python -I -X utf8 tools/check_sch.py"
+heavy = true
+
+# No unfinished wording (TBD, to confirm, placeholder) in the BOM, schematic values or placed parts.
+[[gate]]
+stage = "schematic"
+name = "no open-item wording in BOM and schematic values"
+run = "python -I -X utf8 tools/check_open_items.py"
+
+# The FPGA tool's I/O report against the pin map the schematic was generated from.
+[[gate]]
+stage = "schematic"
+name = "FPGA pin-out matches the pin map (vendor tool report)"
+run = "python -I -X utf8 fpga/check_pins.py"
+
+# A person reads every rendered page: generated schematics must still read as drawn by a person.
+[[gate]]
+stage = "schematic"
+name = "schematic readable (every rendered page reviewed)"
+signoff = "docs/reviews/schematic_review.md"
+contains = "Result: pass, readable"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 4 Pre-layout analysis (board-design-generator/knowledge/analysis_checklist.md; numbers are its item numbers)
+# ---------------------------------------------------------------------------------------------------------------------
+[[gate]]
+stage = "analysis"
+name = "FPGA power budget and core set point"
+signoff = "sim/power/report.md"
+contains = "Result: pass, power budget"
+
+[[gate]]
+stage = "analysis"
+name = "1 thermal budget (worst-case FPGA die and load)"
+signoff = "docs/analysis/thermal.md"
+contains = "Result: pass"
+
+[[gate]]
+stage = "analysis"
+name = "2 regulator loop stability"
+signoff = "docs/analysis/stability.md"
+contains = "Result: pass"
+
+[[gate]]
+stage = "analysis"
+name = "3 power-up sequence and inrush"
+signoff = "docs/analysis/sequencing.md"
+contains = "Result: pass, power-up"
+
+[[gate]]
+stage = "analysis"
+name = "4 worst-case circuit analysis (feedback dividers, current-limit settings, remote sense)"
+signoff = "docs/analysis/wcca.md"
+contains = "Result: pass, WCCA"
+
+# Found a real fault: on one power-down path DDR4 VPP fell 0.04 V below VDD - 0.5 V. One transistor fixed it.
+[[gate]]
+stage = "analysis"
+name = "17 power-down sequencing on every path (DDR4 VPP >= VDD - 0.5 V)"
+signoff = "docs/analysis/sequencing.md"
+contains = "Result: pass, power-down"
+
+[[gate]]
+stage = "analysis"
+name = "18 reset and brown-out coverage (reset window against regulator minimums)"
+signoff = "docs/analysis/wcca.md"
+contains = "Result: pass, reset coverage"
+
+# The power-sequencing firmware's host-side unit tests, with the hardware faked.
+[[gate]]
+stage = "analysis"
+name = "19 power-sequencing firmware fault-injection tests"
+run = "make -C fw/tests test"
+
+[[gate]]
+stage = "analysis"
+name = "20 over-current protection response (trip threshold and energy)"
+signoff = "docs/analysis/protection.md"
+contains = "Result: pass, protection response"
+
+[[gate]]
+stage = "analysis"
+name = "21 pre-layout signal and power integrity, routing rules written"
+signoff = "docs/analysis/si_pi_prelayout.md"
+contains = "Result: pass, pre-layout SI/PI"
+
+# Added after the board house's finding (evidence/findings_to_checks.md): check the stack-up before routing,
+# because changing a copper weight later moves every impedance on that layer. B-100 as quoted fails this gate
+# (L7 35 um against L8 15 um) until the stack-up decision is made.
+[[gate]]
+stage = "analysis"
+name = "stack-up symmetric about its centre (copper and dielectric per mirror pair)"
+run = "python -X utf8 {bdgen}/tools/stackup_check.py hw/route/board.kicad_pcb"
+
+[[gate]]
+stage = "analysis"
+name = "22 EMC plan"
+signoff = "docs/analysis/emc.md"
+contains = "Result: pass, EMC plan"
+
+[[gate]]
+stage = "analysis"
+name = "9, 14, 23 derating, FMECA and reliability prediction (first pass)"
+signoff = "docs/analysis/reliability.md"
+contains = "Result: pass, first pass"
+
+[[gate]]
+stage = "analysis"
+name = "11, 24 mechanical: vibration, shock and mass (first pass)"
+signoff = "docs/analysis/mechanical.md"
+contains = "Result: pass, first pass"
+
+[[gate]]
+stage = "analysis"
+name = "25 design document covers every discipline"
+signoff = "docs/design_document.md"
+contains = "Analysis coverage: complete"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 5 Floorplan and placement
+# ---------------------------------------------------------------------------------------------------------------------
+[[gate]]
+stage = "placement"
+name = "no courtyard overlaps"
+run = "python -I {bdgen}/tools/drc_gate.py hw/route/board.kicad_pcb --refill --only courtyards_overlap"
+heavy = true
+timeout = 1800
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 6 Routing (checks/ holds the project scripts)
+# ---------------------------------------------------------------------------------------------------------------------
+# Every DRC error waived one by one, by position, under an accepted register entry; 0 unconnected.
+[[gate]]
+stage = "routing"
+name = "DRC: 0 unconnected, every error under an accepted waiver"
+run = "python -I checks/drc_register_gate.py hw/route/board.kicad_pcb --waivers hw/route/drc_waivers.csv"
+heavy = true
+timeout = 1800
+
+# Parts, values, footprints and the net of every pad, board against schematic netlist.
+[[gate]]
+stage = "routing"
+name = "board matches the schematic netlist"
+run = "kicad-python -X utf8 tools/netdiff.py hw/route/board.kicad_pcb hw/sch/board.net"
+heavy = true
+
+[[gate]]
+stage = "routing"
+name = "no floating copper (every track and via joined to a pad of its net)"
+run = "kicad-python -X utf8 tools/floating_copper.py hw/route/board.kicad_pcb"
+heavy = true
+
+[[gate]]
+stage = "routing"
+name = "route audit (45/90 geometry, no dangling ends or stubs, outer-layer runs <= 5 mm)"
+run = "python -I checks/route_audit_gate.py hw/route/board.kicad_pcb --outer L1_TOP,L14_BOT --waivers hw/route/route_audit_waivers.csv"
+heavy = true
+timeout = 1800
+
+[[gate]]
+stage = "routing"
+name = "DDR4 length and skew (71 of 71 nets complete, no skew or length finding)"
+run = "kicad-python -X utf8 checks/length_gate.py hw/route/board.kicad_pcb --nets ^/?DDR4_ --expect 71"
+heavy = true
+timeout = 1800
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 7 Post-layout simulation on the board that will be built: each report's pass line names the board's SHA-256
+# ---------------------------------------------------------------------------------------------------------------------
+[[gate]]
+stage = "post-layout"
+name = "SI: DDR4 (IBIS, eye and timing at three corners)"
+run = "python -I checks/board_signoff.py sim/ddr_si/report.md hw/route/board.kicad_pcb"
+
+[[gate]]
+stage = "post-layout"
+name = "SI: differential pairs and clocks (impedance, eye, HCSL)"
+run = "python -I checks/board_signoff.py sim/diffpair/report.md hw/route/board.kicad_pcb"
+
+[[gate]]
+stage = "post-layout"
+name = "PDN: DC drop and AC impedance"
+run = "python -I checks/board_signoff.py sim/pdn/report.md hw/route/board.kicad_pcb"
+
+[[gate]]
+stage = "post-layout"
+name = "1 thermal on the board model (FEM)"
+run = "python -I checks/board_signoff.py sim/thermal/report.md hw/route/board.kicad_pcb"
+
+[[gate]]
+stage = "post-layout"
+name = "5 return paths (reference planes, ground via within 1 mm of every fast-net layer change)"
+run = "python -I checks/board_signoff.py sim/return_path/report.md hw/route/board.kicad_pcb"
+
+[[gate]]
+stage = "post-layout"
+name = "7 crosstalk (field-solver screen)"
+run = "python -I checks/board_signoff.py sim/crosstalk/report.md hw/route/board.kicad_pcb"
+
+[[gate]]
+stage = "post-layout"
+name = "6 copper and via current (IPC-2152, 10 K rise, DC solve on the board's copper)"
+run = "python -I checks/current_gate.py hw/route/board.kicad_pcb --cases checks/examples/current_cases.example.json --report sim/current/report.md"
+heavy = true
+timeout = 1800
+
+[[gate]]
+stage = "post-layout"
+name = "copper independent of zone fill order"
+run = "python -I checks/fill_stable.py hw/route/board.kicad_pcb --cases checks/examples/current_cases.example.json"
+heavy = true
+timeout = 3600
+
+[[gate]]
+stage = "post-layout"
+name = "8 DFM against the board houses' multilayer limits (ring, aspect, via in pad, mask, silk, fiducials, balance)"
+run = "kicad-python -X utf8 checks/dfm_gate.py hw/route/board.kicad_pcb --report evidence/stage_reports/dfm.md --aspect-entry D-01 --vippo-entry D-37"
+heavy = true
+timeout = 1800
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 8 Release package
+# ---------------------------------------------------------------------------------------------------------------------
+[[gate]]
+stage = "release"
+name = "remaining checklist analyses (9-16) closed for the first build"
+signoff = "docs/analysis/late_analyses.md"
+contains = "Items 9-16: closed for the first build"
+
+[[gate]]
+stage = "release"
+name = "release review for the chosen manufacturer"
+signoff = "docs/release/release_review.md"
+contains = "Cleared:"
+
+# board-design-generator's fab-release flow: tools/fab_ready.py, fab_outputs.py, fab_stock.py (every part number looked up),
+# fab_requirements.py, fab_report.py. The status line is written only after the owner's sign-off.
+[[gate]]
+stage = "release"
+name = "fab package regenerated from the approved board"
+signoff = "hw/fab/README.md"
+contains = "Status: READY TO ORDER"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 9 Bring-up and test (see results/)
+# ---------------------------------------------------------------------------------------------------------------------
+[[gate]]
+stage = "bring-up"
+name = "remaining checklist analyses closed with test evidence"
+signoff = "docs/analysis/late_analyses.md"
+contains = "Items 9-16: closed with test evidence"
+
+[[gate]]
+stage = "bring-up"
+name = "bring-up and test results recorded"
+signoff = "results/test_results.md"
+contains = "All tests: pass"

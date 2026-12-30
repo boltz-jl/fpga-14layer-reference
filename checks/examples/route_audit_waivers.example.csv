@@ -1,0 +1,4 @@
+# Route-audit residual accepted under a register entry: raises the category's limit by its count (may shrink, never grow)
+category,count,entry,reason
+tiny segment <0.1,669,D-41,DDR4 and pair length-tuning steps; jogs whose removal adds a 90-degree corner
+off-45 angle,317,D-41,pad entries at the pad's own angle and BGA escapes

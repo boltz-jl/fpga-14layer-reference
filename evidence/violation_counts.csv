@@ -1,0 +1,23 @@
+date,gate,measure,before,after,what changed
+2026-12-05,routing,open connections,305,190,scripted routes on the carried FPGA and DDR4 core; via-in-pad routing under fine-pitch parts
+2026-12-08,routing,open connections,190,28,batch of scripted routes; power round
+2026-12-12,routing,open connections,28,0,small targeted rounds; a study per stuck net
+2026-12-12,return paths,fast-net vias without a ground via within 1 mm,232,229,ground via added at every free site within 1 mm (3 sites); the rest listed under a deviation
+2026-12-13,copper current,elements over the IPC-2152 10 K rating,20,11,second via pair at a supply input; wider plane corridor; vias in pads
+2026-12-13,visual audit,clearly machine-made items,584,286,copper hygiene per net; generic shape fixes; silkscreen redone
+2026-12-13,visual audit,minor items,1007,903,same pass
+2026-12-13,route audit,jogs on DDR4 nets,1548,701,tuning staircases re-laid as 0/45 runs; lengths unchanged
+2026-12-13,DFM,DRC errors matched to a waiver row,237 of 246,246 of 246,DFM and DRC gates given one shared waiver matcher (no copper change)
+2026-12-14,DRC,accepted pair-gap findings,199,190,clock-pair rule fixed; four DDR4 pair re-lays applied
+2026-12-14,DFM,mask webs under 0.10 mm,38,0,pad mask expansion reduced on the parts concerned
+2026-12-14,DFM,silk over exposed copper,31,0,references moved or hidden; footprint silk trimmed
+2026-12-14,DFM,copper balance (worst mirror pair),fail,pass,ground fill on the inner signal layers; 127 stitching vias
+2026-12-14,route audit,collinear split,174,105,guarded route-audit clean-up
+2026-12-14,route audit,dangling end,93,64,same pass
+2026-12-14,route audit,tiny segment < 0.1 mm,676,669,same pass
+2026-12-14,route audit,zero-length,2,1,same pass
+2026-12-14,route audit,duplicate,1,0,same pass
+2026-12-14,route audit,acute corner,135,133,same pass; then one stub removal before acceptance
+2026-12-14,KiCad DRC,dangling vias,10,2,same pass (10 to 5); then two in-pad via stubs and one dead via removed before acceptance
+2026-12-14,return paths,fast-net vias without a ground via within 1 mm,228 of 355,226 of 353,land-pattern change at one capacitor moved three vias
+2026-12-14,route audit,dangling end (audit re-run with the fixed framework audit),64,4,audit tool fixed: ends are joined by their round end as KiCad does (no copper change)

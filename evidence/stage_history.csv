@@ -1,0 +1,14 @@
+date,event,board_stage,s0_requirements,s1_part_selection,s2_part_intake,s3_schematic,s4_analysis,s5_placement,s6_routing,s7_post_layout,s8_release,s9_bring_up
+2026-12-01,first full stage-gate run (schematic passes; layout of an earlier iteration),none,fail,pass,pass,fail,fail,fail,fail,fail,fail,fail
+2026-12-04,stage review by the ten board-design-generator stages; full run,none,fail,pass,fail,fail,fail,fail,fail,fail,fail,fail
+2026-12-05,land pattern of a resistor array checked against its datasheet,none,fail,pass,fail,fail,fail,fail,fail,fail,fail,fail
+2026-12-05,reset circuit added,none,fail,pass,fail,fail,fail,fail,fail,fail,fail,fail
+2026-12-05,datasheet register gate passes,none,fail,pass,pass,fail,fail,fail,fail,fail,fail,fail
+2026-12-05,parts trimmed (901 to 879 parts),none,fail,pass,pass,fail,fail,fail,fail,fail,fail,fail
+2026-12-12,working rules and waiver-by-position DRC gate,none,fail,pass,pass,fail,fail,fail,fail,fail,fail,fail
+2026-12-14,gates wired to the routed board; full run,none,fail,pass,fail,pass,fail,pass,fail,fail,fail,fail
+2026-12-14,owner disposition of 48 deviations,none,fail,pass,fail,pass,pass,pass,fail,fail,fail,fail
+2026-12-14,interface check 0 errors; route-audit residual accepted,6 routing,pass,pass,pass,pass,pass,pass,pass,fail,fail,fail
+2026-12-14,post-layout reports re-run on the final board,7 post-layout,pass,pass,pass,pass,pass,pass,pass,pass,fail,fail
+2026-12-22,BOM alternates from the assembler: one new part without a datasheet on file,1 part selection,pass,pass,fail,pass,pass,pass,pass,pass,fail,fail
+2026-12-23,datasheet filed and land pattern checked (stage 2 gate re-run),7 post-layout,pass,pass,pass,pass,pass,pass,pass,pass,fail,fail

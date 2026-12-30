@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+*.kicad_pcb
+*.kicad_sch
+*.kicad_pro
+*.kicad_prl
+*.kicad_dru
+*.net
+*-backups/
+fp-info-cache
+*.zip
+*.gbr
+*.drl
+.DS_Store
+Thumbs.db

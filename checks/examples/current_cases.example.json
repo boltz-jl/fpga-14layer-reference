@@ -1,0 +1,6 @@
+{
+  "_comment": "Worst-case DC sources and sinks per supply net. A key is a reference (all its pads on the net share the current) or one pad (U1.A3). Amps.",
+  "+1V0": {"src": {"L1": 6.0}, "snk": {"U1": 6.0}},
+  "+1V2_DDR": {"src": {"L2": 2.0}, "snk": {"U2": 0.6, "U3": 0.6, "U1": 0.8}},
+  "+3V3": {"src": {"L3": 3.0}, "snk": {"U1": 0.8, "J5": 1.5, "U20": 0.7}}
+}
